@@ -20,7 +20,14 @@
      Открыть список всем: «Настройки» B7 = «да». В сам файл ключ не вписывается. -->
 <script>
 window.NOPERKS = {
-  endpoint: 'https://script.google.com/macros/s/AKfycbywXV_dYE6tCLooiDdoJhY77q0vM9-A3D4TeR5MqffmtvTMwFYNbidi2nVbkpiSEWVz2A/exec'
+  endpoint: 'https://script.google.com/macros/s/AKfycbywXV_dYE6tCLooiDdoJhY77q0vM9-A3D4TeR5MqffmtvTMwFYNbidi2nVbkpiSEWVz2A/exec',
+  // Порядок игр (жребий 04.12.2026, тот же, что в пульте). Виден всем — только названия команд;
+  // составы по-прежнему по ключу. Названия — буква в букву как в таблице заявок.
+  order: [
+    'НеразвиваемыйДБД', 'Astral Пчелок', 'Дети Лунивры', 'Грязнульки', 'T2Pig', 'Ультра-леваки', 'legion',
+    'gazonux gaming', 'Играешь на Сэйбл? Ты бог!', 'ТОЧНО не СЕЙБЛ', 'мимокрокодилы', 'Entity', 'воздуханы',
+    'Козырные пекари', 'power struggle', 'Disabled (ДиСэйбл)', 'ЗАО "бещечки"', 'чистюльки', 'Nexara pub ver.'
+  ]
 };
 </script>
 <script src="noperks.js"></script>
@@ -57,6 +64,14 @@ window.NOPERKS = {
 .ros li:nth-child(1) { --c: var(--lime); } .ros li:nth-child(2) { --c: var(--peri); }
 .ros li:nth-child(3) { --c: var(--orange); } .ros li:nth-child(4) { --c: var(--pink); }
 
+.team.bare h2 { border-bottom: 0; }
+.team.bare h2 b { font-size: 1.75rem; }
+.sub { margin: 2.2rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.4rem; font: 400 clamp(.85rem, 3.9vw, 1.1rem)/1.4 var(--px); text-transform: uppercase; color: var(--lime); }
+.sub small { font: 500 1.35rem/1.1 var(--tx); text-transform: none; color: var(--dim); }
+.sub + .teams { margin-top: 1.1rem; }
+.warn { margin: 1.4rem 4px 0; padding: .8rem 1rem; --bc: var(--red); background: #2a0f24; font-size: 1.45rem; line-height: 1.1; max-width: 44rem; }
+.warn b { color: #ff6078; font-weight: 700; }
+.warn a { color: var(--peri); }
 .msg { max-width: 40rem; text-align: center; margin-inline: auto; }
 .msg .ic { font-size: 3rem; color: var(--peri); margin-bottom: 1rem; }
 .msg h2 { justify-content: center; }
@@ -81,6 +96,10 @@ window.NOPERKS = {
     <span class="stamp" id="stamp" role="status"></span>
   </div>
 
+  <p class="when box"><span>СУББОТА · 5 ДЕКАБРЯ</span><span>17:00 МСК</span></p>
+  <p class="warn box"><b>Команду ждём 2&nbsp;минуты.</b> Не&nbsp;успели — автоматическое поражение. Следите за&nbsp;стримом и&nbsp;соберитесь заранее. <a href="noperks-rules.html">Правила</a></p>
+
+  <h2 class="sub" id="sub" hidden>Порядок игр <small>команды выходят против маньяка по&nbsp;очереди</small></h2>
   <ol class="teams" id="teams"></ol>
 
   <section class="card box msg" id="msg">
@@ -144,13 +163,23 @@ window.NOPERKS = {
     $('count').hidden = false;
   }
 
+  // порядок игр: сначала команды из жребия, остальные — в конце, как записались
+  const ORDER = Array.isArray(cfg.order) ? cfg.order : [];
+  const norm = s => String(s).trim().toLowerCase();
+  function sorted(teams) {
+    const at = t => { const i = ORDER.findIndex(n => norm(n) === norm(t.name)); return i < 0 ? ORDER.length : i; };
+    return teams.map((t, i) => ({ t, i })).sort((a, b) => at(a.t) - at(b.t) || a.i - b.i).map(x => x.t);
+  }
+
   let list = [];
   function show(teams) {
     list = teams;
+    $('sub').hidden = !ORDER.length || !teams.length;
     $('teams').replaceChildren(...teams.map((t, i) => {
-      const li = el('li', 'team box');
+      const li = el('li', 'team box' + (t.players ? '' : ' bare'));
       const h = el('h2');
       h.append(el('span', '', String(i + 1).padStart(2, '0')), el('b', '', t.name));
+      if (!t.players) { li.append(h); return li; }      // без ключа — только названия
       const ros = el('ol', 'ros');
       (t.players || []).forEach(p => {
         const row = el('li');
@@ -176,12 +205,14 @@ window.NOPERKS = {
       if (!r || !r.ok || !r.np) throw new Error('old');
       counter(r.teams);
       if (!r.list) {                          // составы не отдали: ключа нет или он не подошёл
-        $('bar').hidden = true; $('teams').replaceChildren();
+        $('bar').hidden = true;
+        if (ORDER.length) { show(ORDER.map(name => ({ name }))); $('msg').hidden = true; return; }   // порядок игр виден всем
+        $('teams').replaceChildren();
         message('dude', 'Список появится позже',
           key ? 'Ключ в ссылке не подошёл. Проверь, что ссылка скопирована целиком.' : 'Составы команд пока не опубликованы.');
         return;
       }
-      show(r.list);
+      show(sorted(r.list));
       $('bar').hidden = false;
       $('stamp').textContent = 'обновлено в ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       if (r.list.length) $('msg').hidden = true;
@@ -191,7 +222,7 @@ window.NOPERKS = {
       try { open = !!(await ask(false)).list; } catch (e) {}
       $('seen').className = 'seen box' + (open ? ' all' : '');
       $('seen').innerHTML = PIX.svg(open ? 'star' : 'skull');
-      $('seen').append(open ? 'Список открыт всем' : 'Список видишь только ты');
+      $('seen').append(open ? 'Составы открыты всем' : (ORDER.length ? 'Составы видишь только ты' : 'Список видишь только ты'));
     } catch (e) {
       if (!list.length) message('no', 'Не получилось загрузить', 'Таблица не ответила. Проверь интернет и нажми «Обновить».');
       $('bar').hidden = false;
