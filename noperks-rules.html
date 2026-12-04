@@ -117,11 +117,27 @@ window.RULES = { gen: 3, esc: 2, stage: 1, gens: 5, escapes: 4, stages: 12 };
 .cups .pix:nth-child(2) { color: #cfd3ea; --pix2: #fff; }
 .cups .pix:nth-child(3) { color: #d0844a; --pix2: #ffd0a8; }
 
-/* ── финал ── */
-.cta { text-align: center; --bc: var(--lime); }
-.cta h2 { justify-content: center; }
-.cta p { color: var(--dim); }
-.cta .btn { margin-top: 1.4rem; }
+/* ── маньяк и карта ── */
+.closed { margin: 1.5rem 0 0; }
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.9rem, 3vw, 1.3rem); margin: 0 4px; }
+.tile { --bc: var(--tc); background: #120e33; padding: 1rem .8rem 1.1rem; display: flex; flex-direction: column; align-items: center; gap: .9rem; min-width: 0; text-align: center; }
+.tile small { font: 400 .6rem/1.5 var(--px); text-transform: uppercase; color: var(--tc); }
+.tile .pix { font-size: clamp(4rem, 19vw, 5.6rem); filter: drop-shadow(4px 4px 0 #05030f); }
+.tile b { font-weight: 800; font-size: clamp(1.7rem, 7.4vw, 2.4rem); line-height: .95; letter-spacing: .03em; text-transform: uppercase; }
+.tile.killer { --tc: var(--pink); }
+.tile.killer .pix { color: var(--cream); --pix2: #2a0f3f; --pix3: var(--red); }
+.tile.map { --tc: var(--orange); }
+.tile.map .pix { color: #e2b56a; --pix2: var(--orange); }
+
+/* ── обязательное условие ── */
+.must { --bc: var(--red); background: #2a0f24; }
+.wait { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem clamp(1rem, 4vw, 1.6rem); }
+.clock { --bc: var(--red); margin: 4px; padding: .8em .7em .7em; background: #05030f; font: 400 clamp(1.4rem, 7.5vw, 2.3rem)/1 var(--px); color: var(--red); text-shadow: 0 0 .5em rgba(255, 61, 87, .7); }
+.wait p { margin: 0; font-size: 1.7rem; line-height: 1.1; }
+.wait p b { display: block; font-weight: 800; font-size: 2rem; line-height: 1; text-transform: uppercase; letter-spacing: .02em; color: var(--cream); margin-bottom: .4rem; }
+.wait p em { font-style: normal; color: var(--red); font-weight: 700; }
+.must .dim { margin-top: 1.1rem !important; font-size: 1.4rem; }
+@media (max-width: 26rem) { .wait { grid-template-columns: 1fr; justify-items: start; } }
 </style>
 </head>
 <body class="site arcade scan">
@@ -129,12 +145,28 @@ window.RULES = { gen: 3, esc: 2, stage: 1, gens: 5, escapes: 4, stages: 12 };
 <main class="wrap">
   <header>
     <p class="eyebrow">Lunivra · турнир · Dead by Daylight</p>
-    <h1 class="logo line"><a href="noperks.html" aria-label="Без перков — к регистрации"><span class="a">БЕЗ</span> <span class="b">ПЕРКОВ</span></a></h1>
+    <h1 class="logo line"><a href="noperks.html" aria-label="Без перков"><span class="a">БЕЗ</span> <span class="b">ПЕРКОВ</span></a></h1>
     <p class="lede">Правила турнира. Приходите налегке: очки дают за&nbsp;генераторы, побеги и&nbsp;сохранённые стадии крюка.</p>
     <p class="when box"><span>СУББОТА · 5 ДЕКАБРЯ</span><span>17:00 МСК</span></p>
-    <p class="more"><a class="btn" href="noperks.html">Зарегистрировать команду <i data-pix="next"></i></a></p>
+    <p class="eyebrow closed">Регистрация закрыта · 19 команд в&nbsp;игре</p>
   </header>
 
+  <section class="card box" style="--hc:var(--pink)" aria-labelledby="h-match">
+    <h2 id="h-match">Маньяк и&nbsp;карта</h2>
+    <div class="match">
+      <div class="tile box killer"><small>Маньяк</small><i data-pix="ghoul"></i><b>Гуль</b></div>
+      <div class="tile box map"><small>Карта</small><i data-pix="dunes"></i><b>Бесплодные пески</b></div>
+    </div>
+  </section>
+
+  <section class="card box must" style="--hc:var(--red)" aria-labelledby="h-must">
+    <h2 id="h-must">Обязательное условие</h2>
+    <div class="wait">
+      <span class="clock box" aria-hidden="true">02:00</span>
+      <p><b>Команду ждём 2&nbsp;минуты</b>Не&nbsp;успели — <em>автоматическое поражение</em>.</p>
+    </div>
+    <p class="dim">Отсчёт идёт с&nbsp;момента, когда подошла ваша очередь. Следите за&nbsp;стримом и&nbsp;соберитесь заранее.</p>
+  </section>
   <section class="card box" style="--hc:var(--lime)" aria-labelledby="h-how">
     <h2 id="h-how">Как играем</h2>
     <div class="fight" aria-hidden="true">
@@ -221,12 +253,6 @@ window.RULES = { gen: 3, esc: 2, stage: 1, gens: 5, escapes: 4, stages: 12 };
     <div class="sum"><i data-pix="coin"></i><b>$5</b><span>на<br>Steam</span></div>
     <p>Три команды, показавшие лучший результат, получат по&nbsp;5&nbsp;долларов на&nbsp;Steam — <em>каждому игроку команды</em>.</p>
     <div class="cups" aria-hidden="true"><i data-pix="cup"></i><i data-pix="cup"></i><i data-pix="cup"></i></div>
-  </section>
-
-  <section class="card box cta" style="--hc:var(--lime)" aria-labelledby="h-go">
-    <h2 id="h-go">Команда собрана?</h2>
-    <p>В&nbsp;заявке — название команды и&nbsp;четыре игрока.</p>
-    <a class="btn" href="noperks.html">Зарегистрировать команду <i data-pix="next"></i></a>
   </section>
 
   <p class="foot">Турнир Lunivra · Dead by Daylight</p>
