@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Без перков — пульт второго ведущего</title>
+<meta name="theme-color" content="#0e0b22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230e0b22'/%3E%3Cpath d='M8 2l6 6-6 6-6-6z' fill='%23ff4f9a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght@400;500;600;700;800&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="noperks.css">
+
+<!-- ───────────── НАСТРОЙКА ─────────────
+     Пульт второго ведущего турнира «Без перков». Открывается по личной ссылке из пульта стримера
+     (кнопка «Скопировать ссылку для него»): эта страница с #ключ в конце. Ключ запоминается в этом браузере
+     и сразу убирается из адресной строки. Нажатия уходят в скрипт таблицы, пульт стримера забирает их оттуда
+     и выводит на стрим; счёт сюда приходит тем же путём. В сам файл ключ не вписывается. -->
+<script>
+window.NOPERKS = {
+  endpoint: 'https://script.google.com/macros/s/AKfycbywXV_dYE6tCLooiDdoJhY77q0vM9-A3D4TeR5MqffmtvTMwFYNbidi2nVbkpiSEWVz2A/exec'
+};
+</script>
+
+<style>
+/* Замысел: второй джойстик того же автомата — «ИГРОК 2». Три большие клавиши под большой палец, счёт сверху. */
+.wrap { max-width: 44rem; padding-block: clamp(1rem, 4vw, 2rem) 3rem; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; }
+.p2 { margin: 0; font: 400 clamp(1rem, 5vw, 1.5rem)/1.2 var(--px); color: var(--pink); text-shadow: .1em .1em 0 #3a1560; }
+.p2 small { display: block; margin-top: .7em; font: 400 .55rem/1.4 var(--px); letter-spacing: .06em; color: var(--peri); text-shadow: none; text-transform: uppercase; }
+.link { display: inline-flex; align-items: center; gap: .7em; margin: 4px; padding: .7em .85em .65em; font: 400 .55rem/1.3 var(--px); text-transform: uppercase; --bc: var(--panel-2); background: var(--panel-2); color: var(--dim); }
+.link::before { content: ''; width: .9em; height: .9em; background: currentColor; }
+.link.ok { --bc: var(--lime); background: var(--lime); color: var(--ink); }
+.link.bad { --bc: var(--red); background: var(--red); color: #fff; }
+
+.now { margin: 1.6rem 4px 0; padding: 1rem 1.1rem 1.1rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem 1rem; align-items: center; }
+.tag { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; font: 400 .58rem/1.4 var(--px); text-transform: uppercase; color: var(--dim); }
+.chip { padding: .5em .6em .4em; background: var(--panel-2); color: var(--cream); }
+.chip.live { background: var(--pink); color: var(--ink); }
+.chip.done { background: var(--lime); color: var(--ink); }
+.name { font: 800 clamp(2.2rem, 9vw, 3.3rem)/.95 var(--tx); letter-spacing: .02em; overflow-wrap: anywhere; }
+.roster { margin-top: .35rem; font-size: 1.3rem; line-height: 1.05; color: var(--dim); overflow-wrap: anywhere; }
+.pts { text-align: right; }
+.pts small { display: block; font: 400 .55rem/1 var(--px); color: var(--dim); }
+.pts b { display: block; margin-top: .5rem; font: 400 clamp(2rem, 9vw, 3rem)/1 var(--px); color: var(--orange); text-shadow: .08em .08em 0 #5a2a05; }
+
+.pads { margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem .9rem; }
+.pad { --bc: var(--c); --sh: var(--cs); margin: 4px 8px 8px 4px; padding: .9rem .4rem .8rem; border: 0; cursor: pointer; color: var(--ink); background: var(--c); font: inherit; display: flex; flex-direction: column; align-items: center; gap: .55rem; min-height: 11.5rem; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 -4px 0 0 var(--bc), 0 4px 0 0 var(--bc), -4px 0 0 0 var(--bc), 4px 0 0 0 var(--bc), 4px 8px 0 0 var(--sh), 8px 4px 0 0 var(--sh);
+  transition: transform .06s steps(2), box-shadow .06s steps(2); }
+.pad:active:not([disabled]) { transform: translate(4px, 4px); box-shadow: 0 -4px 0 0 var(--bc), 0 4px 0 0 var(--bc), -4px 0 0 0 var(--bc), 4px 0 0 0 var(--bc); }
+.pad:focus-visible { outline: 4px solid var(--cream); outline-offset: 8px; }
+.pad[disabled] { --c: #4d476f; --cs: #1b1736; color: #c9c4ea; cursor: default; }
+.pad .t { font: 400 clamp(.5rem, 2.5vw, .72rem)/1.35 var(--px); text-transform: uppercase; text-align: center; }
+.pad .v { font: 400 clamp(1.7rem, 8vw, 2.6rem)/1 var(--px); }
+.pad .v small { font-size: .4em; opacity: .7; }
+.pad .v.fly { animation: fly .7s steps(2) infinite; }
+.pad .s { margin-top: auto; font: 800 1.35rem/.95 var(--tx); letter-spacing: .03em; text-transform: uppercase; text-align: center; }
+.pad kbd { font: 400 .5rem/1 var(--px); padding: .5em .6em .4em; background: rgba(14, 11, 34, .18); }
+.gen { --c: var(--lime); --cs: #6b8a12; }
+.esc { --c: var(--peri); --cs: #3d478f; }
+.hook { --c: var(--pink); --cs: #8a1d4f; }
+@keyframes fly { 50% { opacity: .45; } }
+
+.acts { margin: 1.4rem 0 0; display: flex; flex-wrap: wrap; gap: .9rem 1rem; }
+.acts .btn { flex: 1 1 14rem; font-size: .62rem; }
+.acts .btn.sure { --bc: var(--orange); --sh: #8a4a05; }
+.nextup { margin: 1.3rem 0 0; font: 400 .58rem/1.6 var(--px); text-transform: uppercase; color: var(--dim); }
+.nextup b { color: var(--cream); font-weight: 400; }
+.hint { margin: 1.1rem 0 0; font-size: 1.3rem; line-height: 1.1; color: var(--dim); }
+.flash { margin: 1.2rem 4px 0; padding: .7rem .9rem; --bc: var(--red); background: #2a0f24; font-size: 1.4rem; line-height: 1.1; }
+.msg { margin: 2rem 4px 0; padding: 1.4rem; text-align: center; font-size: 1.6rem; line-height: 1.15; }
+.msg b { display: block; margin-bottom: .8rem; font: 400 .9rem/1.5 var(--px); text-transform: uppercase; color: var(--pink); }
+@media (max-width: 30rem) { .pad { min-height: 10rem; } .pad kbd { display: none; } }
+</style>
+</head>
+<body class="site arcade scan">
+
+<main class="wrap">
+  <header class="top">
+    <h1 class="p2">ИГРОК 2<small>Без перков · второй ведущий</small></h1>
+    <span class="link box" id="link">подключаюсь…</span>
+  </header>
+
+  <section class="msg box" id="msg" hidden></section>
+
+  <div id="board" hidden>
+    <section class="now box">
+      <div class="tag"><span id="tag"></span><span class="chip" id="chip"></span></div>
+      <div><div class="name" id="name"></div><div class="roster" id="roster"></div></div>
+      <div class="pts"><small>ОЧКИ</small><b id="pts">0</b></div>
+    </section>
+
+    <div class="pads">
+      <button class="pad gen" type="button" data-a="gen"><span class="t">Генератор заведён</span><span class="v" id="vGen"></span><span class="s" id="sGen"></span><kbd>клавиша 1</kbd></button>
+      <button class="pad esc" type="button" data-a="esc"><span class="t">Выживший сбежал</span><span class="v" id="vEsc"></span><span class="s" id="sEsc"></span><kbd>клавиша 2</kbd></button>
+      <button class="pad hook" type="button" data-a="hook"><span class="t">Маньяк забрал стадию</span><span class="v" id="vHook"></span><span class="s" id="sHook"></span><kbd>клавиша 3</kbd></button>
+    </div>
+
+    <div class="acts">
+      <button class="btn ghost" type="button" id="bUndo">Отменить последнее</button>
+      <button class="btn pink" type="button" id="bFin">Записать и следующая</button>
+    </div>
+    <p class="flash box" id="flash" hidden></p>
+    <p class="nextup" id="nextup"></p>
+    <p class="hint">Нажатие доходит до стрима за 2–4 секунды — пока цифра мигает, оно ещё в пути. «Отменить» убирает последнее действие на пульте, чьё бы оно ни было. Клавиши 1, 2, 3 и Backspace работают, когда открыта эта вкладка.</p>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const cfg = Object.assign({}, window.NOPERKS);
+  // проверка на своём компьютере: ?mock=1 ходит к пробному серверу рядом, а не в таблицу
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('mock')) cfg.endpoint = '/mock';
+  const $ = id => document.getElementById(id);
+  const STORE_KEY = 'noperks-cokey';
+  let key = '';
+  function takeKey() {
+    const h = decodeURIComponent(location.hash.slice(1)).trim();
+    if (h) {
+      try { localStorage.setItem(STORE_KEY, h); } catch (e) {}
+      history.replaceState(null, '', location.pathname + location.search);
+      key = h;
+    } else if (!key) {
+      try { key = localStorage.getItem(STORE_KEY) || ''; } catch (e) {}
+    }
+  }
+  takeKey();
+  addEventListener('hashchange', () => { takeKey(); poll(); });
+
+  let st = null, alive = false, badKey = false, netFails = 0;
+  let pending = [];           // нажатия в пути: { id, a, team, n (номер от скрипта), at }
+  let sureUntil = 0, flashTimer = 0, seq = 0;
+  const DELTA = { gen: ['gens', 1], esc: ['esc', 1], hook: ['hooks', 1] };
+
+  async function call(body) {
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 12000);
+    try {
+      const opts = { signal: ctrl.signal, redirect: 'follow', cache: 'no-store' };
+      if (body) Object.assign(opts, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+      const res = await fetch(cfg.endpoint + (body ? '' : '?view=npco&key=' + encodeURIComponent(key)), opts);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function flash(text) {
+    $('flash').textContent = text;
+    $('flash').hidden = false;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { $('flash').hidden = true; }, 5000);
+  }
+
+  function prune() {
+    const now = Date.now(), applied = st ? st.applied || 0 : 0;
+    pending = pending.filter(p => {
+      if (p.n && applied >= p.n) return false;                      // пульт забрал
+      if (now - p.at > 20000) { flash('Одно нажатие не дошло до пульта — проверь счёт и нажми ещё раз, если нужно.'); return false; }
+      return true;
+    });
+  }
+
+  function render() {
+    const link = $('link');
+    if (!key || badKey) {
+      link.className = 'link box bad'; link.textContent = 'нет доступа';
+      $('board').hidden = true; $('msg').hidden = false;
+      $('msg').innerHTML = '<b>Нужна личная ссылка</b>Эта страница открывается по ссылке, которую Lunivra копирует из своего пульта. Попроси у неё ссылку ещё раз и открой её целиком.';
+      return;
+    }
+    if (!st) {
+      link.className = 'link box' + (netFails > 2 ? ' bad' : ''); link.textContent = netFails > 2 ? 'нет связи' : 'подключаюсь…';
+      $('board').hidden = true; $('msg').hidden = false;
+      $('msg').innerHTML = '<b>Ждём пульт</b>Пульт Lunivra ещё не выходил на связь. Как только она его запустит, здесь появится команда и счёт.';
+      return;
+    }
+    link.className = 'link box ' + (netFails > 2 || !alive ? 'bad' : 'ok');
+    link.textContent = netFails > 2 ? 'нет связи с таблицей' : alive ? 'на связи' : 'пульт Lunivra не отвечает';
+    $('msg').hidden = true; $('board').hidden = false;
+    prune();
+    const L = st.limits, P = st.pts, sc = Object.assign({}, st.score), fly = {};
+    pending.forEach(p => {
+      const d = DELTA[p.a];
+      if (d && p.team === st.current && sc[d[0]] < L[d[0]]) { sc[d[0]] += d[1]; fly[d[0]] = true; }
+    });
+    const saved = L.hooks - sc.hooks;
+    const has = !!st.current;
+    $('tag').textContent = has ? 'Команда ' + st.index + ' из ' + st.total : 'Команд нет';
+    const chip = $('chip');
+    chip.className = 'chip' + (st.done ? ' done' : st.started ? ' live' : '');
+    chip.textContent = st.done ? 'результат записан' : st.started ? 'играет' : 'ещё не играла';
+    chip.hidden = !has;
+    $('name').textContent = st.current || '—';
+    $('roster').textContent = (st.players || []).join(' · ');
+    $('pts').textContent = sc.gens * P.gens + sc.esc * P.esc + saved * P.stage;
+    const put = (id, v, max, flying) => { $(id).innerHTML = v + '<small>/' + max + '</small>'; $(id).classList.toggle('fly', !!flying); };
+    put('vGen', sc.gens, L.gens, fly.gens); put('vEsc', sc.esc, L.esc, fly.esc); put('vHook', sc.hooks, L.hooks, fly.hooks);
+    $('sGen').textContent = '+' + P.gens + ' за каждый';
+    $('sEsc').textContent = '+' + P.esc + ' за каждого';
+    $('sHook').textContent = 'сохранено ' + saved + ' из ' + L.hooks;
+    const off = !has || !alive;
+    document.querySelector('[data-a="gen"]').disabled = off || sc.gens >= L.gens;
+    document.querySelector('[data-a="esc"]').disabled = off || sc.esc >= L.esc;
+    document.querySelector('[data-a="hook"]').disabled = off || sc.hooks >= L.hooks;
+    $('bUndo').disabled = off || (!st.canUndo && !pending.length);
+    const sure = Date.now() < sureUntil;
+    $('bFin').disabled = off;
+    $('bFin').classList.toggle('sure', sure);
+    $('bFin').textContent = sure ? 'Точно? Нажми ещё раз' : 'Записать и следующая';
+    $('nextup').innerHTML = '';
+    $('nextup').append('Сыграло ' + st.played + ' из ' + st.total + (st.next ? ' · дальше: ' : ''));
+    if (st.next) { const b = document.createElement('b'); b.textContent = st.next; $('nextup').append(b); }
+  }
+
+  let polling = false;
+  async function poll() {
+    if (!key || badKey || polling) return render();
+    polling = true;
+    try {
+      const r = await call();
+      if (r && r.ok && r.np) { st = r.state || st; alive = !!r.alive && !!r.state; netFails = 0; }
+      else if (r && r.error === 'key') badKey = true;
+      else netFails++;
+    } catch (e) {
+      netFails++;
+    }
+    polling = false;
+    render();
+  }
+
+  async function send(a) {
+    if (!st || !st.current || !alive) return;
+    const p = { id: ++seq, a, team: st.current, n: 0, at: Date.now() };
+    pending.push(p);
+    render();
+    try {
+      // website — на случай скрипта прежней версии: он примет это за поле-ловушку и ничего не запишет
+      const r = await call({ op: 'npco', key, a, team: p.team, website: 'cohost' });
+      if (r && r.ok && r.np && r.n) p.n = r.n;
+      else throw new Error(r && r.error || 'old');
+    } catch (e) {
+      pending = pending.filter(x => x !== p);
+      flash('Нажатие не отправилось — проверь интернет и нажми ещё раз.');
+    }
+    render();
+    setTimeout(poll, 1200);
+  }
+
+  document.querySelectorAll('.pad').forEach(b => b.addEventListener('click', () => { b.blur(); send(b.dataset.a); }));
+  $('bUndo').addEventListener('click', () => { $('bUndo').blur(); send('undo'); });
+  $('bFin').addEventListener('click', () => {
+    $('bFin').blur();
+    if (Date.now() < sureUntil) { sureUntil = 0; send('finish_next'); }
+    else { sureUntil = Date.now() + 3500; setTimeout(render, 3600); render(); }
+  });
+  addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+    const a = { Digit1: 'gen', Numpad1: 'gen', Digit2: 'esc', Numpad2: 'esc', Digit3: 'hook', Numpad3: 'hook', Backspace: 'undo' }[e.code];
+    if (!a) return;
+    e.preventDefault();
+    const btn = a === 'undo' ? $('bUndo') : document.querySelector('[data-a="' + a + '"]');
+    if (!btn.disabled) send(a);
+  });
+
+  render();
+  poll();
+  setInterval(() => { if (!document.hidden) poll(); }, 2000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+})();
+</script>
+</body>
+</html>
